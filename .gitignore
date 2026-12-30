@@ -20,3 +20,6 @@ sources/
 # 仅保留已脱敏的众包证据文件
 runs/*.json
 !runs/20261223-210140.json
+
+# WorkBuddy 媒体元数据
+*.miora

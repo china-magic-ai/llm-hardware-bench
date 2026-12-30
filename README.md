@@ -10,6 +10,16 @@
 - **众包看板**：`Issue/PR 表单 → JSON 入库 → GitHub Actions 聚合 → GitHub Pages 看板`，按同款显卡、同模型、同量化横向比较真实成绩。
 - **三档来源标记**：`measured` 实测 / `community` 社区提交 / `estimated` 推算，看板分色徽章展示，推算档默认隐藏、不参与真实排名。
 
+## 效果预览
+
+**众包跑分看板** — 来源徽章、筛选器与同配置排名：
+
+![众包跑分看板](docs/screenshots/leaderboard.png)
+
+**本机评测报告** — 记录明细、生长曲线与性价比排行：
+
+![本机评测报告](docs/screenshots/report.png)
+
 ## 快速开始（本机评测）
 
 启动任意本地 OpenAI 兼容模型服务（llama.cpp / Ollama / vLLM / Strata 等，默认 `http://127.0.0.1:8080/v1`），然后：

@@ -6,7 +6,7 @@
 
 | 标记 | 含义 | 证据要求 | 是否进主榜 |
 |---|---|---|---|
-| `measured` **实测** | 用本仓库 `scripts/run_all.py` 或本机控制台在本机跑出 | 必填 `evidence.run_id`，指向 `runs/<run_id>.json`；CI 会交叉核对 tok/s | 是 |
+| `measured` **实测** | 用本仓库 `scripts/run_all.py` 或本机控制台在本机跑出 | 必填 `evidence.run_id`，且 `runs/<run_id>.json` 必须随 PR 入仓（脱敏后）；CI 交叉核对 tok/s，偏差 > 1% 或证据缺失直接拦截 | 是 |
 | `community` **社区提交** | 用外部工具（llm-speedtest / llmfit / Ollama 等）或手动实测 | 必填 `evidence.method`，写清工具、命令与参数 | 是（带「社区提交」徽章） |
 | `estimated` **推算** | 按显存容量、带宽或同卡成绩外推，未实际运行 | 必填 `evidence.method`，写清估算依据 | 否（默认折叠，需勾选显示） |
 
@@ -38,6 +38,7 @@ python scripts/validate_submission.py
 
 - 尽量写全上下文长度、量化、KV Cache 精度、MTP/投机解码开关、推理引擎版本——这几个参数对 tok/s 影响极大，缺一项就容易误判硬件强弱。
 - **不要上传**：主机名、本地绝对路径、API Key、显卡序列号、用户名等隐私字段。校验脚本会拦截常见敏感键。
+- **异常值复核**：同显卡 + 同模型 + 同量化 + 同上下文满 3 条样本时，若某条 `tok/s` 高于组中位数 2.5 倍，CI 会输出 `离群告警` 提醒维护者人工核对（不自动阻断，避免误伤真实的驱动/构建优化）。
 
 ## 贡献许可与知识产权（重要）
 

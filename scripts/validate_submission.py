@@ -125,7 +125,7 @@ def validate_one(path, check_filename=True):
                 except Exception as e:
                     warns.append("原始运行文件读取失败: %s" % e)
             else:
-                warns.append("runs/%s.json 不在仓库中，CI 无法交叉核验（仍保留实测标记）" % rid)
+                errs.append("runs/%s.json 不在仓库中，measured 档必须附带可交叉核验的原始运行证据" % rid)
         if not method:
             warns.append("measured 建议填写 evidence.method 说明测试命令")
     elif tier == "community":
@@ -145,6 +145,43 @@ def validate_one(path, check_filename=True):
     return errs, warns, data
 
 
+def check_outliers(loaded):
+    """同显卡+同模型+同量化+同上下文分组，速度显著高于中位数时告警供人工复核。
+
+    仅提示不阻断 CI：合法的新优化（如换驱动、开 MTP）也可能带来大幅提升。
+    """
+    groups = {}
+    for path, data in loaded:
+        if not data or data.get("source_tier") == "estimated":
+            continue
+        hw, md, mt = data.get("hardware") or {}, data.get("model") or {}, data.get("metrics") or {}
+        tok = _num(mt.get("tok_s"))
+        if tok is None:
+            continue
+        key = (
+            " ".join(str(hw.get("gpu") or "").lower().split()),
+            " ".join(str(md.get("name") or "").lower().split()),
+            " ".join(str(md.get("quant") or "").lower().split()),
+            str(md.get("ctx") or ""),
+        )
+        if not all(key[:3]):
+            continue
+        groups.setdefault(key, []).append((path.name, tok))
+    warns = []
+    for items in groups.values():
+        if len(items) < 3:
+            continue
+        vals = sorted(v for _, v in items)
+        mid = vals[len(vals) // 2]
+        if mid <= 0:
+            continue
+        for name, tok in items:
+            if tok > mid * 2.5:
+                warns.append("[%s] 离群告警: tok_s=%s 高于同配置组中位数 %s（%.1fx，%d 条样本），请人工复核后再合并"
+                             % (name, tok, mid, tok / mid, len(items)))
+    return warns
+
+
 def main():
     common.setup_stdout()
     ap = argparse.ArgumentParser(description="校验众包提交 JSON")
@@ -156,9 +193,10 @@ def main():
         print("[validate] 暂无提交文件（%s）" % SUB_DIR)
         return 0
 
-    total_err, total_warn, ids = 0, 0, {}
+    total_err, total_warn, ids, loaded = 0, 0, {}, []
     for p in files:
         errs, warns, data = validate_one(p)
+        loaded.append((p, data))
         if data and data.get("id"):
             sid = data["id"]
             if sid in ids:
@@ -171,6 +209,9 @@ def main():
             print("  [FAIL] %s: %s" % (p.name, e))
         total_err += len(errs)
         total_warn += len(warns)
+    for w in check_outliers(loaded):
+        print("  [WARN] %s" % w)
+        total_warn += 1
     print("[validate] 共 %d 个提交，%d 个错误，%d 个警告" % (len(files), total_err, total_warn))
     return 1 if total_err else 0
 

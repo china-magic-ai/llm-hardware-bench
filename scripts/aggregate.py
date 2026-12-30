@@ -183,10 +183,23 @@ def build_html(rows, generated_at):
     blob_base = ("https://github.com/%s/blob/main/" % repo) if repo else "../"
     contrib_url = blob_base + "CONTRIBUTING.md"
     issue_url = ("https://github.com/%s/issues/new?template=benchmark-submission.yml" % repo) if repo else "../.github/ISSUE_TEMPLATE/benchmark-submission.yml"
+    site_url = ("https://%s.github.io/%s/" % (repo.split("/")[0], repo.split("/")[-1])) if repo else ""
+    meta = (
+        '<meta name="description" content="Crowdsourced local LLM hardware benchmark leaderboard: '
+        'compare measured tok/s, TTFT, accuracy and cost-effectiveness across GPUs, models and quantizations. '
+        '本地大模型硬件众包跑分看板，按显卡/模型/量化对比实测 tok/s 与性价比。">\n'
+        '<meta name="keywords" content="local LLM benchmark,tok/s,GPU benchmark,llama.cpp,Ollama,Qwen,GGUF,VRAM,本地大模型跑分,显卡天梯">\n'
+        '<meta property="og:type" content="website">\n'
+        '<meta property="og:title" content="Local LLM Hardware Benchmark Leaderboard · 本地大模型众包跑分看板">\n'
+        '<meta property="og:description" content="Compare real local LLM inference speed and cost-effectiveness on your GPU, and submit your own measured results.">\n'
+    )
+    if site_url:
+        meta += '<meta property="og:url" content="%s">\n<link rel="canonical" href="%s">\n' % (site_url, site_url)
     page = """<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>本地大模型众包跑分看板 · LLMTest</title>
+<title>Local LLM Hardware Benchmark Leaderboard · 本地大模型众包跑分看板</title>
+__META__
 <style>__CSS__</style></head><body><div class="wrap">
 <h1>本地大模型众包跑分看板</h1>
 <p class="sub">生成时间 __TIME__ · 数据来源 <code>community/submissions/*.json</code> · 由 GitHub Actions 自动聚合 ·
@@ -306,7 +319,8 @@ $("fReset").addEventListener("click",function(){
 render();
 </script></body></html>
 """
-    return (page.replace("__CSS__", CSS)
+    return (page.replace("__META__", meta)
+                .replace("__CSS__", CSS)
                 .replace("__TIME__", html.escape(generated_at))
                 .replace("__CARDS__", cards_html)
                 .replace("__DATA__", data_json)

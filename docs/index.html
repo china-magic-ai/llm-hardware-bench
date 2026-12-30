@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>本地大模型众包跑分看板 · LLMTest</title>
+<title>Local LLM Hardware Benchmark Leaderboard · 本地大模型众包跑分看板</title>
+<meta name="description" content="Crowdsourced local LLM hardware benchmark leaderboard: compare measured tok/s, TTFT, accuracy and cost-effectiveness across GPUs, models and quantizations. 本地大模型硬件众包跑分看板，按显卡/模型/量化对比实测 tok/s 与性价比。">
+<meta name="keywords" content="local LLM benchmark,tok/s,GPU benchmark,llama.cpp,Ollama,Qwen,GGUF,VRAM,本地大模型跑分,显卡天梯">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Local LLM Hardware Benchmark Leaderboard · 本地大模型众包跑分看板">
+<meta property="og:description" content="Compare real local LLM inference speed and cost-effectiveness on your GPU, and submit your own measured results.">
+<meta property="og:url" content="https://china-magic-ai.github.io/llm-hardware-bench/">
+<link rel="canonical" href="https://china-magic-ai.github.io/llm-hardware-bench/">
+
 <style>
 *{box-sizing:border-box}
 body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;margin:0;background:#f6f7f9;color:#111827}
@@ -46,8 +54,8 @@ tr:hover td{background:#f8fafc}
 code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
 </style></head><body><div class="wrap">
 <h1>本地大模型众包跑分看板</h1>
-<p class="sub">生成时间 2026-12-30T14:48:46+08:00 · 数据来源 <code>community/submissions/*.json</code> · 由 GitHub Actions 自动聚合 ·
-<a href="../CONTRIBUTING.md">如何提交成绩</a></p>
+<p class="sub">生成时间 2026-12-30T14:56:14+08:00 · 数据来源 <code>community/submissions/*.json</code> · 由 GitHub Actions 自动聚合 ·
+<a href="https://github.com/china-magic-ai/llm-hardware-bench/blob/main/CONTRIBUTING.md">如何提交成绩</a></p>
 <div class="cards"><div class="card"><div class="k">总提交</div><div class="v">1<small>1 种硬件 · 1 个模型</small></div></div><div class="card"><div class="k">实测 measured</div><div class="v">1<small>附 runs/&lt;id&gt;.json 证据</small></div></div><div class="card"><div class="k">社区提交 community</div><div class="v">0<small>写明测试方法</small></div></div><div class="card"><div class="k">推算 estimated</div><div class="v">0<small>默认不参与排名</small></div></div><div class="card"><div class="k">最高实测速度</div><div class="v">111.4 tok/s<small>仅实测/社区提交档</small></div></div></div>
 <div class="panel"><div class="filters">
   <label><input type="checkbox" id="fMeasured" checked> 实测</label>
@@ -85,14 +93,14 @@ code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
 <p class="foot">
 说明：tok/s 为流式生成 decode 速度；<b>同配置名次</b>按「显卡 + 模型 + 量化 + 上下文」分组内按 tok/s 排序，跨模型/跨量化不可直接比较。
 KV Cache 精度、MTP/投机解码、驱动与引擎版本对速度影响极大，详见每条证据/备注。
-推算档默认隐藏，勾选后才显示，且不计入最高速度统计。提交数据以 MIT 许可开放，贡献授权见 <a href="../CONTRIBUTING.md">CONTRIBUTING.md</a>。
+推算档默认隐藏，勾选后才显示，且不计入最高速度统计。提交数据以 MIT 许可开放，贡献授权见 <a href="https://github.com/china-magic-ai/llm-hardware-bench/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>。
 </p>
 </div>
 <script>
 var ROWS = [{"id": "sub-20261223-210140", "source_tier": "measured", "submitted_by": "dejun.yu", "submitted_at": "2026-12-30T13:39:58+08:00", "gpu": "RTX 5060 Ti", "vram_gb": 15.9, "ram_gb": 64, "ram_type": "DDR5", "cpu": "Intel(R) Core(TM) Ultra 5 245KF", "os": "Windows-11-10.0.26300-SP0", "driver": "616.92", "model": "Qwen4-35B-A3B-UD-IQ2_XXS", "quant": "UD-IQ2_XXS", "engine": "llama.cpp", "runtime": "b13171-88405c1af", "ctx": 16384, "kv_cache": "", "speculative": false, "tok_s": 111.4, "pp_tok_s": 1016.2, "ttft_ms": 72.8, "acc_overall": 85.6, "n_questions": 180, "bank": "v2-core", "tier": "core", "gpu_price_cny": null, "ram_price_cny": null, "tok_per_1k_gpu": null, "tok_per_1k_total": null, "run_id": "20261223-210140", "method": "scripts/run_all.py（本机实测，流式 decode 中位数）", "note": "64G内存"}];
-var BLOB = "../";
-var ISSUE_URL = "../.github/ISSUE_TEMPLATE/benchmark-submission.yml";
-var CONTRIB_URL = "../CONTRIBUTING.md";
+var BLOB = "https://github.com/china-magic-ai/llm-hardware-bench/blob/main/";
+var ISSUE_URL = "https://github.com/china-magic-ai/llm-hardware-bench/issues/new?template=benchmark-submission.yml";
+var CONTRIB_URL = "https://github.com/china-magic-ai/llm-hardware-bench/blob/main/CONTRIBUTING.md";
 var META = {"measured":["实测","ok"],"community":["社区提交","cm"],"estimated":["推算","est"]};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){

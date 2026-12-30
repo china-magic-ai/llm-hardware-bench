@@ -2,6 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Pages](https://img.shields.io/badge/dashboard-online-brightgreen.svg)](https://china-magic-ai.github.io/llm-hardware-bench/)
+[![Validate](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml/badge.svg)](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml)
+[![Release](https://img.shields.io/github/v/release/china-magic-ai/llm-hardware-bench?display_name=tag)](https://github.com/china-magic-ai/llm-hardware-bench/releases/latest)
+[![Stars](https://img.shields.io/github/stars/china-magic-ai/llm-hardware-bench?style=social)](https://github.com/china-magic-ai/llm-hardware-bench/stargazers)
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
@@ -55,6 +58,10 @@ Set the `LLM_DIR` environment variable to point to your model directory (default
 
 ## Submit your result
 
+**Fastest way (no Git required):** [fill in the benchmark submission form](https://github.com/china-magic-ai/llm-hardware-bench/issues/new?template=benchmark-submission.yml) — a validated PR is created automatically for maintainer review.
+
+Or generate an evidence-backed `measured` submission from a local run:
+
 ```bash
 # 1) Generate a measured submission from a real local run (hostname and other private fields stripped)
 python scripts/submit_benchmark.py --from-run <run_id> --submit-by "your-handle"
@@ -80,5 +87,6 @@ Please append `Signed-off-by: Name <email>` to your PR description to establish 
 Open to open-source collaboration, hardware benchmark data, AI all-in-one appliance / industry solutions, and investment conversations:
 
 - **WeChat / WhatsApp**: `15588605664`
+- **Questions, ideas & benchmark discussions**: [GitHub Discussions](https://github.com/china-magic-ai/llm-hardware-bench/discussions)
 
 > When reaching out about business or technical cooperation, please briefly describe your use case so we can respond efficiently.

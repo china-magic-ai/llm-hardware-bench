@@ -2,6 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Pages](https://img.shields.io/badge/dashboard-online-brightgreen.svg)](https://china-magic-ai.github.io/llm-hardware-bench/)
+[![Validate](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml/badge.svg)](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml)
+[![Release](https://img.shields.io/github/v/release/china-magic-ai/llm-hardware-bench?display_name=tag)](https://github.com/china-magic-ai/llm-hardware-bench/releases/latest)
+[![Stars](https://img.shields.io/github/stars/china-magic-ai/llm-hardware-bench?style=social)](https://github.com/china-magic-ai/llm-hardware-bench/stargazers)
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md)
 
@@ -54,6 +57,10 @@ python scripts/run_all.py --hw-only                    # 只采集硬件，不�
 
 ## 提交成绩到众包看板
 
+**最快方式（无需 Git）**：[点此填写跑分表单](https://github.com/china-magic-ai/llm-hardware-bench/issues/new?template=benchmark-submission.yml)，填完自动生成 PR 待维护者审核。
+
+或从本机真实测试记录生成带证据的 `measured` 提交：
+
 ```bash
 # 1) 从本机真实测试记录生成 measured 提交（自动剔除主机名等隐私字段）
 python scripts/submit_benchmark.py --from-run <run_id> --submit-by "你的署名"
@@ -79,5 +86,6 @@ python scripts/validate_submission.py
 欢迎围绕本项目交流开源共建、硬件实测数据、AI 一体机与行业方案合作，以及项目投资洽谈：
 
 - **微信 / WhatsApp**：`15588605664`
+- **提问、建议与跑分讨论**：[GitHub Discussions](https://github.com/china-magic-ai/llm-hardware-bench/discussions)
 
 > 商务与技术合作请尽量说明来意与场景，便于高效沟通。

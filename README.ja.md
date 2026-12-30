@@ -2,6 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Pages](https://img.shields.io/badge/dashboard-online-brightgreen.svg)](https://china-magic-ai.github.io/llm-hardware-bench/)
+[![Validate](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml/badge.svg)](https://github.com/china-magic-ai/llm-hardware-bench/actions/workflows/validate-submission.yml)
+[![Release](https://img.shields.io/github/v/release/china-magic-ai/llm-hardware-bench?display_name=tag)](https://github.com/china-magic-ai/llm-hardware-bench/releases/latest)
+[![Stars](https://img.shields.io/github/stars/china-magic-ai/llm-hardware-bench?style=social)](https://github.com/china-magic-ai/llm-hardware-bench/stargazers)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
 
@@ -55,6 +58,10 @@ python scripts/run_all.py --hw-only                   # ハードウェアのみ
 
 ## 結果をランキングへ投稿
 
+**最短方法（Git 不要）**：[投稿フォーム](https://github.com/china-magic-ai/llm-hardware-bench/issues/new?template=benchmark-submission.yml)に入力すると、自動で検証用 PR が作成されメンテナーがレビューします。
+
+またはローカルの実測履歴からエビデンス付き `measured` 投稿を生成：
+
 ```bash
 # 1) 実測履歴から measured 投稿を生成（ホスト名などのプライバシー項目を自動除去）
 python scripts/submit_benchmark.py --from-run <run_id> --submit-by "your-handle"
@@ -80,5 +87,6 @@ python scripts/validate_submission.py
 オープンソース共同開発、実測データの共有、AI 一体機・業界向けソリューション、投資のご相談など、お気軽にどうぞ：
 
 - **WeChat / WhatsApp**：`15588605664`
+- **質問・提案・ベンチマークの議論**：[GitHub Discussions](https://github.com/china-magic-ai/llm-hardware-bench/discussions)
 
 > 業務・技術のご相談は、用途と背景を簡単に添えていただけるとスムーズにやり取りできます。

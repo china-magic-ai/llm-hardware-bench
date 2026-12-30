@@ -14,11 +14,11 @@
 
 **众包跑分看板** — 来源徽章、筛选器与同配置排名：
 
-![众包跑分看板](docs/screenshots/leaderboard.png)
+![众包跑分看板](assets/leaderboard.png)
 
 **本机评测报告** — 记录明细、生长曲线与性价比排行：
 
-![本机评测报告](docs/screenshots/report.png)
+![本机评测报告](assets/report.png)
 
 ## 快速开始（本机评测）
 

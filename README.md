@@ -1,80 +1,84 @@
-# llm-hardware-bench · 本地大模型硬件众包跑分
+# llm-hardware-bench · Crowdsourced Local LLM Hardware Benchmark
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Pages](https://img.shields.io/badge/dashboard-online-brightgreen.svg)](https://china-magic-ai.github.io/llm-hardware-bench/)
 
-**「我这套硬件到底能跑哪个大模型、跑多快、划不划算？」**——本机一键测速，并把成绩汇成社区可比对的公开看板。
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-## 能做什么
+> *Which local LLM actually fits my hardware, how fast does it run, and is it worth the money?*
+> Measure your own machine in one command, then contribute the result to a public, comparable leaderboard.
 
-- **本机一键评测**：自动采集 CPU / 显卡 / 显存 / 内存 / 驱动，测流式生成 `tok/s`、TTFT、PP 速度，结合 `prices.csv` 算性价比，生成 `report.html` 对比表与生长曲线。
-- **众包看板**：`Issue/PR 表单 → JSON 入库 → GitHub Actions 聚合 → GitHub Pages 看板`，按同款显卡、同模型、同量化横向比较真实成绩。
-- **三档来源标记**：`measured` 实测 / `community` 社区提交 / `estimated` 推算，看板分色徽章展示，推算档默认隐藏、不参与真实排名。
+## What it does
 
-## 效果预览
+- **One-command local benchmark**: auto-detects CPU / GPU / VRAM / RAM / driver, measures streaming `tok/s`, TTFT and prompt-processing speed, computes cost-effectiveness against `prices.csv`, and generates `report.html` with comparison tables and growth curves.
+- **Crowdsourced leaderboard**: `Issue/PR form → JSON submission → GitHub Actions validation & aggregation → GitHub Pages dashboard`, making real results comparable across the same GPU, model and quantization.
+- **Three provenance tiers**: `measured` (local evidence) / `community` (self-reported) / `estimated` (extrapolated). Color-coded badges on the dashboard; `estimated` rows are hidden by default and excluded from rankings.
 
-**众包跑分看板** — 来源徽章、筛选器与同配置排名：
+## Preview
 
-![众包跑分看板](assets/leaderboard.png)
+**Crowdsourced leaderboard** — provenance badges, filters and same-config ranking:
 
-**本机评测报告** — 记录明细、生长曲线与性价比排行：
+![Crowdsourced leaderboard](assets/leaderboard.png)
 
-![本机评测报告](assets/report.png)
+**Local benchmark report** — run details, growth curves and cost-effectiveness ranking:
 
-**跑分市场（本机控制台）** — 按配置相似度排序、优化空间提示与一键上传：
+![Local benchmark report](assets/report.png)
 
-![跑分市场](assets/market.png)
+**Benchmark Market (local console)** — similarity-ranked results, optimization hints and one-click upload:
 
-## 跑分市场：查大家的成绩、一键上传
+![Benchmark Market](assets/market.png)
 
-双击 `start_panel.bat` 打开本机控制台，切到「**跑分市场**」标签（或直接访问 `http://127.0.0.1:8010/#market`）：
+> Screenshots currently show the Chinese UI; the underlying metrics and workflow are language-independent.
 
-- **相似配置优先**：自动读取本机显卡 / 显存 / 内存 / CPU，按配置相似度排序，并标记「同配置 / 相近 / 其他」；也可切换查看全部硬件配置的跑分。
-- **优化空间提示**：基于同配置 / 相近配置样本，自动对比同卡同模型同量化的速度差距（软件优化）、跨显存/内存档位的收益（硬件优化）与量化权衡。
-- **一键上传**：选择本机测试记录 → 自动剔除 `hostname`、模型绝对路径与逐题输出 → 交叉校验 → 通过 GitHub API 建分支提交 PR（需把 token 写入 `.secrets/github_token`，已 gitignore）；无 token 时可「仅生成提交文件」再手工提 PR 或填 Issue 表单。
-- **数据来源**：优先在线拉取 Pages 的 `leaderboard.json`，网络不可用时回退本地聚合结果；三档来源标记与 Pages 看板保持一致。
+## Benchmark Market: see what others get, upload yours in one click
 
-## 快速开始（本机评测）
+Double-click `start_panel.bat` to open the local console, then switch to the **Benchmark Market** tab (or open `http://127.0.0.1:8010/#market`):
 
-启动任意本地 OpenAI 兼容模型服务（llama.cpp / Ollama / vLLM / Strata 等，默认 `http://127.0.0.1:8080/v1`），然后：
+- **Similar hardware first**: reads your local GPU / VRAM / RAM / CPU and ranks results by configuration similarity, labeled `Same config` / `Similar` / `Other`. You can also switch to the full cross-hardware leaderboard.
+- **Optimization hints**: compares samples on similar setups to surface software gains (same GPU + model + quantization speed gaps: KV cache precision, MTP, driver, build), hardware upgrade gains (VRAM / RAM tiers) and quantization trade-offs.
+- **One-click upload**: pick a local run → strips `hostname`, absolute model paths and per-question outputs → cross-validates the numbers → opens a PR via the GitHub API (store your token in `.secrets/github_token`, gitignored). Without a token, it falls back to generating the submission file for a manual PR or Issue form.
+- **Data source**: fetches `leaderboard.json` from Pages first, falling back to the local aggregated leaderboard when offline; provenance tiers match the Pages dashboard.
+
+## Quick start (local benchmark)
+
+Start any local OpenAI-compatible model server (llama.cpp / Ollama / vLLM / Strata, default `http://127.0.0.1:8080/v1`), then:
 
 ```bash
-python scripts/run_all.py --label "换 32G 内存后"     # 硬件 → 测速 → 归档 → 报告
-python scripts/run_all.py --hw-only                    # 只采集硬件，不连模型
+python scripts/run_all.py --label "after 32GB RAM upgrade"   # hardware → speed → archive → report
+python scripts/run_all.py --hw-only                          # hardware only, no model needed
 ```
 
-或双击 `start_panel.bat` 打开 `http://127.0.0.1:8010/` 在网页里选模型点「开始测试」。
-模型目录可通过环境变量 `LLM_DIR` 指定（默认仓库根的 `llm/`），详见 [SKILL.md](SKILL.md)。
+Or double-click `start_panel.bat` and open `http://127.0.0.1:8010/` to pick a model in the browser and click **Start**.
+Set the `LLM_DIR` environment variable to point to your model directory (defaults to `llm/` at the repo root); see [SKILL.md](SKILL.md) (Chinese).
 
-> **关于准确率题库**：本仓库不包含评测题库。上游 C-Eval / CMMLU 为 CC BY-NC-SA 4.0（禁止商用），
-> 因此未随 MIT 代码一起分发。如需准确率评测，请按上游许可自行准备 `questions.json` 后使用
-> `scripts/bench_acc.py`；不准备题库不影响测速与众包看板功能。
+> **About the accuracy question set**: this repository does not bundle evaluation questions. Upstream C-Eval / CMMLU are licensed under CC BY-NC-SA 4.0 (non-commercial), so they are not distributed alongside MIT-licensed code. If you want accuracy testing, prepare `questions.json` yourself in compliance with the upstream license and use `scripts/bench_acc.py`. Speed testing and the crowdsourced dashboard work without it.
 
-## 提交成绩到众包看板
+## Submit your result
 
 ```bash
-# 1) 从本机真实测试记录生成 measured 提交（自动剔除主机名等隐私字段）
-python scripts/submit_benchmark.py --from-run <run_id> --submit-by "你的署名"
-# 2) 校验 schema / 证据 / 隐私
+# 1) Generate a measured submission from a real local run (hostname and other private fields stripped)
+python scripts/submit_benchmark.py --from-run <run_id> --submit-by "your-handle"
+# 2) Validate schema / evidence / privacy
 python scripts/validate_submission.py
-# 3) 提 PR，或在 GitHub 上用 Issue 模板「提交本机大模型跑分」填报
+# 3) Open a PR, or fill in the "Submit local LLM benchmark" Issue form on GitHub
 ```
 
-合入 `main` 后，GitHub Actions 自动校验并生成：
+Once merged into `main`, GitHub Actions automatically validates and generates:
 
 - `community/leaderboard.csv` / `community/leaderboard.json`
-- `docs/index.html`（Pages 看板，支持来源档位、GPU、模型、量化筛选与同配置排名）
+- `docs/index.html` (Pages dashboard with provenance / GPU / model / quantization filters and same-config ranking)
 
-三档定义、字段格式与贡献许可见 [CONTRIBUTING.md](CONTRIBUTING.md)，样例见 [community/examples/](community/examples/)。
+Provenance tier definitions, field schema and contribution licensing are in [CONTRIBUTING.md](CONTRIBUTING.md) (Chinese); see [community/examples/](community/examples/) for samples.
 
-## 开源与贡献授权
+## License & contribution grant
 
-以 [MIT License](LICENSE) 开源。所有 Issue / PR 数据提交均视为贡献者确认有权以 MIT 许可发布；
-建议在 PR 描述末尾附 `Signed-off-by: 姓名 <邮箱>` 以形成可追溯的授权链，便于后续商业化与融资尽调。
+Released under the [MIT License](LICENSE). By submitting data via Issue or PR, contributors confirm they have the right to publish it under MIT.
+Please append `Signed-off-by: Name <email>` to your PR description to establish a traceable grant chain for future commercialization and due diligence.
 
-## 联系与合作
+## Contact & collaboration
 
-欢迎围绕本项目交流开源共建、硬件实测数据、AI 一体机与行业方案合作，以及项目投资洽谈：
+Open to open-source collaboration, hardware benchmark data, AI all-in-one appliance / industry solutions, and investment conversations:
 
-- **微信 / WhatsApp**：`15588605664`
+- **WeChat / WhatsApp**: `15588605664`
 
-> 商务与技术合作请尽量说明来意与场景，便于高效沟通。
+> When reaching out about business or technical cooperation, please briefly describe your use case so we can respond efficiently.

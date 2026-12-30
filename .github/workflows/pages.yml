@@ -6,6 +6,7 @@ on:
     paths:
       - "community/submissions/**"
       - "runs/**"
+      - "docs/leaderboard.json"
       - "scripts/aggregate.py"
       - "scripts/validate_submission.py"
       - "scripts/common.py"

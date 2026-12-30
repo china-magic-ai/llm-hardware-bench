@@ -22,7 +22,9 @@ ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 import common
 import hw
+import market
 import report
+import submit_benchmark
 
 DATA_DIR = Path(os.environ.get("LLMBENCH_DATA_DIR") or common.DATA_DIR)
 LLM_ROOT = Path(os.environ.get("LLM_DIR", str(ROOT / "llm")))
@@ -456,6 +458,55 @@ def options_payload():
     }
 
 
+def market_payload(refresh=False):
+    return market.market_payload(data_dir=DATA_DIR, online=True, refresh=refresh,
+                                 local_hw=hardware_summary())
+
+
+def upload_market(run_id, submit_by="", note="", mode="pr"):
+    run_id = str(run_id or "").strip()
+    if not run_id:
+        return {"ok": False, "error": "请选择一条本机测试记录"}
+    try:
+        sub = submit_benchmark.from_run(run_id, (submit_by or "").strip(), DATA_DIR)
+    except Exception as e:
+        return {"ok": False, "error": "生成提交失败：%s" % e}
+    if (note or "").strip():
+        sub["evidence"]["note"] = note.strip()
+    out = DATA_DIR / "community" / "submissions" / (sub["id"] + ".json")
+    if out.exists():
+        return {"ok": False, "error": "该成绩已生成过提交 %s（避免重复上传）" % out.name,
+                "submission_id": sub["id"]}
+    ev = market.sanitize_run(run_id, DATA_DIR)
+    try:
+        p = submit_benchmark.save(sub, out)
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "validate_submission.py"), str(p)],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=30)
+        valid = proc.returncode == 0
+        vmsg = (proc.stdout + proc.stderr).strip()[-600:]
+    except Exception as e:
+        valid, vmsg = False, str(e)
+    if not valid:
+        return {"ok": False, "error": "本地校验未通过：%s" % vmsg, "submission_id": sub["id"]}
+    issue_url = "https://github.com/%s/issues/new?template=benchmark-submission.yml" % market.DEFAULT_REPO
+    if mode == "local":
+        return {"ok": True, "mode": "local", "file": str(p), "submission_id": sub["id"],
+                "issue_url": issue_url, "message": "已生成并校验提交文件，可到 GitHub 提 PR 或填 Issue 表单"}
+    res = market.upload_pr(sub, extra_files=[ev] if ev else None)
+    res["mode"] = "pr"
+    res["file"] = str(p)
+    res["submission_id"] = sub["id"]
+    res["issue_url"] = issue_url
+    if not res.get("ok"):
+        res["error"] = (res.get("error") or "") + "（本地提交文件已生成并通过校验，也可手动提 PR）"
+    return res
+
+
 # ---------------------------------------------------------------------------
 # HTTP 服务
 # ---------------------------------------------------------------------------
@@ -501,11 +552,42 @@ h2{font-size:17px;margin:26px 0 10px;padding-left:10px;border-left:4px solid #25
 h2 .tools{font-size:12px;font-weight:400}
 h2 a{color:#2563eb;text-decoration:none;margin-left:12px}
 iframe#report{width:100%;height:1150px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+.tabs{display:flex;gap:8px;margin:0 0 18px;border-bottom:1px solid #e5e7eb;padding-bottom:0}
+.tab{border:0;background:transparent;padding:10px 18px;font-size:14px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:3px solid transparent;font-family:inherit}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb}
+.tab .badge{font-size:11px;margin-left:5px;background:#dbeafe;color:#1d4ed8;padding:1px 7px}
+.badge.ok{background:#dcfce7;color:#166534}
+.badge.cm{background:#dbeafe;color:#1e40af}
+.badge.est{background:#f3f4f6;color:#4b5563}
+.badge.same{background:#dcfce7;color:#166534}
+.badge.near{background:#fef3c7;color:#92400e}
+.badge.other{background:#f3f4f6;color:#4b5563}
+table.mkt{width:100%;border-collapse:collapse;font-size:12px}
+table.mkt th,table.mkt td{padding:8px 9px;border-bottom:1px solid #eef0f3;text-align:left;white-space:nowrap}
+table.mkt th{background:#f9fafb;color:#6b7280;font-weight:600;position:sticky;top:0}
+table.mkt tr:hover td{background:#f8fafc}
+.mkt-scroll{overflow:auto;max-height:560px;border:1px solid #e5e7eb;border-radius:8px}
+.insight{display:flex;gap:10px;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px solid #e5e7eb;margin-bottom:8px;font-size:12px;line-height:1.6}
+.insight b{color:#1f2937}
+.insight.software{background:#eff6ff;border-color:#bfdbfe}
+.insight.hardware{background:#f0fdf4;border-color:#bbf7d0}
+.insight.quant{background:#fffbeb;border-color:#fde68a}
+.mkt-msg{font-size:12px;margin-top:10px;line-height:1.7;white-space:pre-wrap}
+.mkt-msg.err{color:#b91c1c}
+.mkt-msg a{color:#2563eb}
+.filterbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.filterbar .field{flex:0 1 160px;min-width:120px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>本机 LLM 硬件评测台</h1>
+  <div class="tabs">
+    <button class="tab active" id="tabLocal" onclick="switchTab('local')">本机评测</button>
+    <button class="tab" id="tabMarket" onclick="switchTab('market')">跑分市场 <span class="badge">众包</span></button>
+  </div>
+
+<div id="viewLocal">
   <p class="sub">换完硬件后：选模型量化版本 → 选题库档位 → 点「开始测试」。面板会自动启动/切换 llama-server、跑测速与题库、归档并刷新下方报告。</p>
 
   <div class="cards">
@@ -554,6 +636,62 @@ iframe#report{width:100%;height:1150px;border:1px solid #e5e7eb;border-radius:10
 
   <h2>统计报告 <span class="tools"><a href="/report.html" target="_blank">在新窗口打开 ↗</a><a href="javascript:void(0)" onclick="reloadReport()">刷新 ↻</a></span></h2>
   <iframe id="report" src="/report.html"></iframe>
+</div><!-- /viewLocal -->
+
+<div id="viewMarket" style="display:none">
+  <p class="sub">查看大家在不同硬件上的真实跑分，默认按与本机配置的相似度排序；一键上传成绩后，对照同配置 / 相近配置找出软件或硬件优化空间。</p>
+
+  <div class="cards">
+    <div class="card"><div class="k">本机配置</div><div class="v" id="mkMyGpu">—</div><div class="s" id="mkMyCfg"></div></div>
+    <div class="card"><div class="k">榜单成绩</div><div class="v" id="mkTotal">—</div><div class="s" id="mkCounts"></div></div>
+    <div class="card"><div class="k">同配置 / 相近配置</div><div class="v" id="mkNear">—</div><div class="s">优先展示，便于对照优化</div></div>
+    <div class="card"><div class="k">数据来源</div><div class="v" id="mkOrigin">—</div><div class="s" id="mkUpdated"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div class="field" style="flex:2 1 280px"><label>选择要上传的本机测试记录</label><select id="mkRun"></select></div>
+      <div class="field"><label>署名（可选）</label><input type="text" id="mkBy" placeholder="GitHub 用户名或昵称"></div>
+      <div class="field"><label>备注（可选）</label><input type="text" id="mkNote" placeholder="如：换 64G 内存后"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="mkUploadBtn" onclick="uploadRun('pr')">一键上传并开 PR</button>
+      <button class="btn ghost" onclick="uploadRun('local')">仅生成提交文件</button>
+      <button class="btn ghost" onclick="loadMarket(true)">刷新榜单 ↻</button>
+      <a class="btn ghost" id="mkIssueLink" target="_blank" style="text-decoration:none;display:inline-block">手工填 Issue 表单 ↗</a>
+    </div>
+    <div class="mkt-msg" id="mkMsg"></div>
+    <div class="hint">上传自动剔除 <code>hostname</code>、模型绝对路径与逐题输出，附上脱敏运行证据；Actions 校验合入后即更新在线看板。需要本机已配置 <code>.secrets/github_token</code>（已 gitignore）。</div>
+  </div>
+
+  <h2>优化空间提示 <span class="tools">基于同配置 / 相近配置对比</span></h2>
+  <div id="mkInsights"></div>
+
+  <h2>跑分明细 <span class="tools"><a href="https://china-magic-ai.github.io/llm-hardware-bench/" target="_blank">在线看板 ↗</a><a href="javascript:void(0)" onclick="renderMarket()">重排 ↻</a></span></h2>
+  <div class="filterbar">
+    <div class="field"><label>视图</label><select id="mkView" onchange="renderMarket()">
+      <option value="similar">相似配置优先（默认）</option>
+      <option value="same">仅同配置</option>
+      <option value="near">同配置 + 相近配置</option>
+      <option value="all">全部硬件配置</option>
+    </select></div>
+    <div class="field"><label>来源档位</label><select id="mkTier" onchange="renderMarket()">
+      <option value="">全部</option><option value="measured">实测</option>
+      <option value="community">社区提交</option><option value="estimated">推算</option>
+    </select></div>
+    <div class="field"><label>显卡</label><select id="mkGpu" onchange="renderMarket()"></select></div>
+    <div class="field"><label>模型</label><select id="mkModel" onchange="renderMarket()"></select></div>
+    <div class="field"><label>量化</label><select id="mkQuant" onchange="renderMarket()"></select></div>
+    <div class="field"><label>排序</label><select id="mkSort" onchange="renderMarket()">
+      <option value="sim">配置相似度</option><option value="tok_s">生成速度 tok/s</option>
+      <option value="acc_overall">准确率</option><option value="ttft_ms">首字延迟（升序）</option>
+    </select></div>
+  </div>
+  <div class="mkt-scroll"><table class="mkt">
+    <thead><tr><th>相似度</th><th>配置档</th><th>显卡 / 显存 / 内存</th><th>模型 / 量化</th>
+      <th>ctx</th><th>tok/s</th><th>TTFT ms</th><th>准确率%</th><th>来源</th><th>提交人</th><th>证据</th></tr></thead>
+    <tbody id="mkBody"><tr><td colspan="11">加载中 ...</td></tr></tbody>
+  </table></div>
 </div>
 
 <script>
@@ -705,6 +843,143 @@ function reloadReport(){
   $('report').src = '/report.html?t=' + Date.now();
 }
 
+// ---------------------------------------------------------------------------
+// 跑分市场
+// ---------------------------------------------------------------------------
+let mkt = null;
+const TIER_LABEL = {measured:['实测','ok'], community:['社区提交','cm'], estimated:['推算','est']};
+const BUCKET_LABEL = {same:['同配置','same'], near:['相近','near'], other:['其他','other']};
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function switchTab(name){
+  const isMkt = name === 'market';
+  $('tabLocal').className = 'tab' + (isMkt ? '' : ' active');
+  $('tabMarket').className = 'tab' + (isMkt ? ' active' : '');
+  $('viewLocal').style.display = isMkt ? 'none' : '';
+  $('viewMarket').style.display = isMkt ? '' : 'none';
+  if(isMkt && !mkt) loadMarket(false);
+  history.replaceState(null, '', isMkt ? '#market' : '#local');
+}
+
+function fillSelect(id, values, allLabel){
+  const el = $(id), prev = el.value;
+  el.innerHTML = '';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = allLabel; el.appendChild(o0);
+  values.forEach(v => {
+    const op = document.createElement('option'); op.value = v; op.textContent = v; el.appendChild(op);
+  });
+  el.value = values.includes(prev) ? prev : '';
+}
+
+async function loadMarket(refresh){
+  const msg = $('mkMsg');
+  if(refresh) msg.textContent = '正在刷新在线榜单 ...';
+  try{
+    const d = await api('/api/market' + (refresh ? '?refresh=1' : ''));
+    mkt = d;
+    const h = d.local_hw || {};
+    $('mkMyGpu').textContent = h.gpu || '—';
+    $('mkMyCfg').textContent = [h.vram_gb ? '显存 ' + h.vram_gb + ' GB' : '',
+      h.ram_gb ? '内存 ' + h.ram_gb + ' GB' : '', h.ram_type].filter(Boolean).join(' · ');
+    $('mkTotal').textContent = (d.meta.total || 0) + ' 条';
+    const c = d.meta.counts || {};
+    $('mkCounts').textContent = '实测 ' + (c.measured||0) + ' · 社区 ' + (c.community||0) + ' · 推算 ' + (c.estimated||0);
+    $('mkNear').textContent = (d.counts.same||0) + ' / ' + (d.counts.near||0);
+    $('mkOrigin').textContent = d.origin === 'online' ? '在线最新' : (d.origin === 'local' ? '本地榜单' : '暂无数据');
+    $('mkUpdated').textContent = d.meta.generated_at ? '更新于 ' + d.meta.generated_at.slice(0,16).replace('T',' ') : '尚未聚合';
+    $('mkIssueLink').href = d.issue_url;
+    const rs = $('mkRun'), prevRun = rs.value;
+    rs.innerHTML = '';
+    if(!d.runs.length){
+      const op = document.createElement('option'); op.value = ''; op.textContent = '暂无本机测试记录'; rs.appendChild(op);
+    } else {
+      d.runs.forEach(r => {
+        const op = document.createElement('option'); op.value = r.run_id;
+        op.textContent = [r.run_id, r.gpu, r.quant, r.tok_s + ' tok/s', r.label].filter(Boolean).join(' · ');
+        rs.appendChild(op);
+      });
+      rs.value = d.runs.some(r => r.run_id === prevRun) ? prevRun : d.runs[0].run_id;
+    }
+    $('mkInsights').innerHTML = (d.insights || []).map(i =>
+      '<div class="insight ' + esc(i.type) + '"><b>' + esc(i.title) + '</b><span>' + esc(i.text) + '</span></div>').join('');
+    fillSelect('mkGpu', [...new Set(d.rows.map(r => r.gpu).filter(Boolean))].sort(), '全部显卡');
+    fillSelect('mkModel', [...new Set(d.rows.map(r => r.model).filter(Boolean))].sort(), '全部模型');
+    fillSelect('mkQuant', [...new Set(d.rows.map(r => r.quant).filter(Boolean))].sort(), '全部量化');
+    renderMarket();
+  }catch(e){ console.error(e); if(refresh) msg.className = 'mkt-msg err', msg.textContent = '刷新失败: ' + e; }
+}
+
+function renderMarket(){
+  if(!mkt) return;
+  const view = $('mkView').value, tier = $('mkTier').value;
+  const gpu = $('mkGpu').value, model = $('mkModel').value, quant = $('mkQuant').value;
+  const sort = $('mkSort').value;
+  let rows = (mkt.rows || []).filter(r => {
+    if(view === 'same' && r._bucket !== 'same') return false;
+    if(view === 'near' && r._bucket === 'other') return false;
+    if(tier && r.source_tier !== tier) return false;
+    if(gpu && r.gpu !== gpu) return false;
+    if(model && r.model !== model) return false;
+    if(quant && r.quant !== quant) return false;
+    return true;
+  });
+  if(sort === 'tok_s') rows.sort((a,b) => (b.tok_s||0) - (a.tok_s||0));
+  else if(sort === 'acc_overall') rows.sort((a,b) => (b.acc_overall||0) - (a.acc_overall||0));
+  else if(sort === 'ttft_ms') rows.sort((a,b) => (a.ttft_ms||1e9) - (b.ttft_ms||1e9));
+  else rows.sort((a,b) => (b._sim||0) - (a._sim||0) || (b.tok_s||0) - (a.tok_s||0));
+  if(!rows.length){
+    $('mkBody').innerHTML = '<tr><td colspan="11" style="text-align:center;color:#6b7280;padding:26px">没有符合条件的成绩，换个筛选条件或上传一条</td></tr>';
+    return;
+  }
+  $('mkBody').innerHTML = rows.map(r => {
+    const t = TIER_LABEL[r.source_tier] || ['未知','est'];
+    const b = BUCKET_LABEL[r._bucket] || ['其他','other'];
+    const ev = r.run_id
+      ? '<a href="https://github.com/' + esc(mkt.repo) + '/blob/main/runs/' + esc(r.run_id) + '.json" target="_blank">' + esc(r.run_id) + '</a>'
+      : esc(r.id || '—');
+    return '<tr>' +
+      '<td><b>' + esc(r._sim) + '</b></td>' +
+      '<td><span class="badge ' + b[1] + '">' + b[0] + '</span></td>' +
+      '<td>' + esc(r.gpu) + ' · ' + esc(r.vram_gb ?? '?') + 'G · ' + esc(r.ram_gb ?? '?') + 'G ' + esc(r.ram_type || '') + '</td>' +
+      '<td>' + esc(r.model || '') + ' · ' + esc(r.quant || '') + '</td>' +
+      '<td>' + esc(r.ctx || '?') + '</td>' +
+      '<td><b>' + esc(r.tok_s ?? '—') + '</b></td>' +
+      '<td>' + esc(r.ttft_ms ?? '—') + '</td>' +
+      '<td>' + esc(r.acc_overall ?? '—') + '</td>' +
+      '<td><span class="badge ' + t[1] + '">' + t[0] + '</span></td>' +
+      '<td>' + esc(r.submitted_by || '匿名') + '<br><span style="color:#9ca3af">' + esc((r.submitted_at||'').slice(0,10)) + '</span></td>' +
+      '<td>' + ev + '</td></tr>';
+  }).join('');
+}
+
+async function uploadRun(mode){
+  const rid = $('mkRun').value;
+  if(!rid){ alert('请先选择一条本机测试记录'); return; }
+  const msg = $('mkMsg');
+  msg.className = 'mkt-msg'; msg.textContent = '正在生成提交、脱敏校验并上传 ...';
+  const btn = $('mkUploadBtn'); btn.disabled = true;
+  try{
+    const r = await api('/api/market/upload', {
+      run_id: rid, submit_by: $('mkBy').value.trim(), note: $('mkNote').value.trim(), mode: mode
+    });
+    if(r.ok){
+      let html = '✅ 上传成功：' + esc(r.submission_id);
+      if(r.pr_url) html += ' · <a href="' + esc(r.pr_url) + '" target="_blank">查看 PR ↗</a>';
+      else if(r.file) html += ' · 已保存 ' + esc(r.file);
+      msg.innerHTML = html;
+      await loadMarket(true);
+    } else {
+      msg.className = 'mkt-msg err';
+      msg.textContent = '❌ ' + (r.error || '上传失败');
+    }
+  }catch(e){ msg.className = 'mkt-msg err'; msg.textContent = '请求失败: ' + e; }
+  finally{ btn.disabled = false; }
+}
+
 // 页面加载
 (async function(){
   await loadOptions();
@@ -712,6 +987,7 @@ function reloadReport(){
   setBusy(false);
   // 空闲时每 8 秒刷新一次服务/硬件状态
   setInterval(() => { if(!busy) loadOptions(); }, 8000);
+  if(location.hash === '#market') switchTab('market');
 })();
 </script>
 </body>
@@ -769,6 +1045,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 since = 0
             self._json(status_payload(since))
             return
+        if path == "/api/market":
+            try:
+                self._json(market_payload(refresh=(qs.get("refresh") or ["0"])[0] == "1"))
+            except Exception as e:
+                self._json({"ok": False, "error": str(e)}, 500)
+            return
         if path == "/report.html":
             rp = DATA_DIR / "report.html"
             if not rp.exists():
@@ -812,6 +1094,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._json({"ok": False, "error": str(e)}, 409)
                 return
             self._json({"ok": True})
+            return
+        if path == "/api/market/upload":
+            try:
+                self._json(upload_market(
+                    body.get("run_id") or "", body.get("submit_by") or "",
+                    body.get("note") or "", body.get("mode") or "pr"))
+            except Exception as e:
+                self._json({"ok": False, "error": str(e)}, 500)
             return
         if path == "/api/stop":
             target = body.get("target") or "server"

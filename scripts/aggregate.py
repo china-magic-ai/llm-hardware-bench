@@ -323,6 +323,8 @@ def main():
     ap.add_argument("--out-csv", default=str(OUT_DIR / "leaderboard.csv"))
     ap.add_argument("--out-json", default=str(OUT_DIR / "leaderboard.json"))
     ap.add_argument("--out-html", default=str(DOCS_DIR / "index.html"))
+    ap.add_argument("--out-pages-json", default=str(DOCS_DIR / "leaderboard.json"),
+                    help="同步输出给 Pages，供本机软件「跑分市场」在线拉取")
     args = ap.parse_args()
 
     rows, bad, n_files = collect(args.sub_dir)
@@ -335,13 +337,18 @@ def main():
     rows.sort(key=lambda r: (r["source_tier"] == "estimated", -(r["tok_s"] or 0)))
 
     write_csv(rows, args.out_csv)
-    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out_json).write_text(json.dumps({
+    board_json = json.dumps({
         "generated_at": now,
         "counts": dict(counts),
         "total": len(rows),
         "rows": rows,
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    }, ensure_ascii=False, indent=2) + "\n"
+    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out_json).write_text(board_json, encoding="utf-8")
+    if args.out_pages_json:
+        pp = Path(args.out_pages_json)
+        pp.parent.mkdir(parents=True, exist_ok=True)
+        pp.write_text(board_json, encoding="utf-8")
     Path(args.out_html).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_html).write_text(build_html(rows, now), encoding="utf-8")
 

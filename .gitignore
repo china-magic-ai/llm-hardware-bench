@@ -1,0 +1,17 @@
+# 运行时产物与缓存
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+panel_state.json
+panel.log
+
+# 本地凭据（绝不进库）
+.secrets/
+
+# 非商用题库不随仓库分发（需按上游许可单独获取）
+questions.json
+sources/
+
+# 本机工作区数据
+.workbuddy/

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "sub-20261223-210140",
+  "source_tier": "measured",
+  "submitted_at": "2026-12-30T13:39:58+08:00",
+  "submitted_by": "dejun.yu",
+  "hardware": {
+    "gpu": "RTX 5060 Ti",
+    "vram_gb": 15.9,
+    "ram_gb": 64,
+    "ram_type": "DDR5",
+    "cpu": "Intel(R) Core(TM) Ultra 5 245KF",
+    "os": "Windows-11-10.0.26300-SP0",
+    "driver": "616.92"
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B-UD-IQ2_XXS",
+    "quant": "UD-IQ2_XXS",
+    "engine": "llama.cpp",
+    "runtime": "b13171-88405c1af",
+    "ctx": 16384,
+    "kv_cache": "",
+    "speculative": false
+  },
+  "metrics": {
+    "tok_s": 111.4,
+    "pp_tok_s": 1016.2,
+    "ttft_ms": 72.8,
+    "prompt_tokens": 74,
+    "gen_tokens": 256,
+    "runs": null,
+    "vram_peak_gb": null,
+    "acc_overall": 85.6,
+    "n_questions": 180,
+    "bank": "v2-core",
+    "tier": "core"
+  },
+  "cost": {
+    "gpu_price_cny": null,
+    "ram_price_cny": null
+  },
+  "evidence": {
+    "run_id": "20261223-210140",
+    "run_json": "runs/20261223-210140.json",
+    "method": "scripts/run_all.py（本机实测，流式 decode 中位数）",
+    "note": "64G内存"
+  },
+  "license_agreement": "DCO"
+}

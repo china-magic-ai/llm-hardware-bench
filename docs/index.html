@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本地大模型众包跑分看板 · LLMTest</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;margin:0;background:#f6f7f9;color:#111827}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:17px;margin:28px 0 12px;padding-left:10px;border-left:4px solid #2563eb}
+.sub{color:#6b7280;font-size:13px;margin:0 0 18px;line-height:1.7}
+.sub a{color:#2563eb}
+.cards{display:flex;gap:12px;flex-wrap:wrap}
+.card{flex:1 1 150px;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px}
+.card .k{font-size:12px;color:#6b7280}
+.card .v{font-size:22px;font-weight:700;margin-top:4px;line-height:1.3}
+.card .v small{display:block;font-size:12px;font-weight:400;color:#6b7280;margin-top:2px}
+.panel{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin:16px 0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters label{font-size:12px;color:#6b7280;display:flex;align-items:center;gap:5px}
+.filters select,.filters input{padding:6px 9px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;color:#111827}
+.filters input[type=text]{width:170px}
+.filters input[type=checkbox]{width:auto}
+.filters .btn{padding:7px 13px;border-radius:6px;border:1px solid #2563eb;background:#2563eb;color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
+.filters .btn.ghost{background:#fff;color:#374151;border-color:#d1d5db}
+.scroll{overflow-x:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid #eef0f3;text-align:right}
+th{background:#f3f4f6;font-weight:600;color:#374151;position:sticky;top:0;cursor:pointer;user-select:none}
+th:first-child,td:first-child,td.l,th.l{text-align:left}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc}
+.muted{color:#9ca3af}
+.good{color:#059669;font-weight:700}
+.badge{display:inline-block;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge.ok{background:#d1fae5;color:#065f46}
+.badge.cm{background:#dbeafe;color:#1e40af}
+.badge.est{background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db}
+.rank{display:inline-block;min-width:22px;text-align:center;border-radius:4px;background:#eff6ff;color:#1e40af;font-size:11px;font-weight:600;padding:1px 5px}
+.rank.top{background:#fef3c7;color:#92400e}
+.ev{color:#2563eb;text-decoration:none;font-size:12px}
+.ev:hover{text-decoration:underline}
+.foot{color:#6b7280;font-size:12px;margin-top:24px;line-height:1.9}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7280;margin-top:10px}
+.empty{padding:40px;text-align:center;color:#9ca3af;font-size:14px}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>本地大模型众包跑分看板</h1>
+<p class="sub">生成时间 2026-12-30T13:56:25+08:00 · 数据来源 <code>community/submissions/*.json</code> · 由 GitHub Actions 自动聚合 ·
+<a href="../CONTRIBUTING.md">如何提交成绩</a></p>
+<div class="cards"><div class="card"><div class="k">总提交</div><div class="v">1<small>1 种硬件 · 1 个模型</small></div></div><div class="card"><div class="k">实测 measured</div><div class="v">1<small>附 runs/&lt;id&gt;.json 证据</small></div></div><div class="card"><div class="k">社区提交 community</div><div class="v">0<small>写明测试方法</small></div></div><div class="card"><div class="k">推算 estimated</div><div class="v">0<small>默认不参与排名</small></div></div><div class="card"><div class="k">最高实测速度</div><div class="v">111.4 tok/s<small>仅实测/社区提交档</small></div></div></div>
+<div class="panel"><div class="filters">
+  <label><input type="checkbox" id="fMeasured" checked> 实测</label>
+  <label><input type="checkbox" id="fCommunity" checked> 社区提交</label>
+  <label><input type="checkbox" id="fEstimated"> 推算（默认隐藏）</label>
+  <label>GPU <input type="text" id="fGpu" placeholder="如 5060 / 4090 / M4"></label>
+  <label>模型 <input type="text" id="fModel" placeholder="如 Qwen4"></label>
+  <label>量化 <input type="text" id="fQuant" placeholder="如 Q4_K_M"></label>
+  <label>排序 <select id="fSort">
+    <option value="tok_s">tok/s 降序</option>
+    <option value="pp_tok_s">PP tok/s 降序</option>
+    <option value="ttft_ms">TTFT 升序</option>
+    <option value="acc_overall">准确率降序</option>
+    <option value="tok_per_1k_gpu">性价比降序</option>
+    <option value="submitted_at">提交时间降序</option>
+  </select></label>
+  <button class="btn ghost" id="fReset">重置</button>
+  <span class="muted" id="fCount" style="margin-left:auto;font-size:12px"></span>
+</div>
+<div class="legend">
+  <span><span class="badge ok">实测</span> 本仓库脚本跑出，可核对原始运行 JSON</span>
+  <span><span class="badge cm">社区提交</span> 外部工具/手动实测，附测试方法</span>
+  <span><span class="badge est">推算</span> 估算值，不参与真实排名</span>
+</div></div>
+<div class="scroll"><table><thead><tr>
+<th data-k="rank">同配置名次</th><th data-k="source_tier" class="l">来源</th>
+<th data-k="gpu" class="l">显卡</th><th data-k="vram_gb">显存(GB)</th>
+<th data-k="ram_gb">内存(GB)</th><th data-k="model" class="l">模型</th>
+<th data-k="quant" class="l">量化</th><th data-k="engine" class="l">引擎</th>
+<th data-k="ctx">上下文</th><th data-k="tok_s">tok/s</th>
+<th data-k="pp_tok_s">PP tok/s</th><th data-k="ttft_ms">TTFT(ms)</th>
+<th data-k="acc_overall">准确率(%)</th><th data-k="tok_per_1k_gpu">tok/s/千元</th>
+<th data-k="submitted_by" class="l">提交者</th><th data-k="method" class="l">证据 / 方法</th>
+</tr></thead><tbody id="tb"></tbody></table></div>
+<p class="foot">
+说明：tok/s 为流式生成 decode 速度；<b>同配置名次</b>按「显卡 + 模型 + 量化 + 上下文」分组内按 tok/s 排序，跨模型/跨量化不可直接比较。
+KV Cache 精度、MTP/投机解码、驱动与引擎版本对速度影响极大，详见每条证据/备注。
+推算档默认隐藏，勾选后才显示，且不计入最高速度统计。提交数据以 MIT 许可开放，贡献授权见 <a href="../CONTRIBUTING.md">CONTRIBUTING.md</a>。
+</p>
+</div>
+<script>
+var ROWS = [{"id": "sub-20261223-210140", "source_tier": "measured", "submitted_by": "dejun.yu", "submitted_at": "2026-12-30T13:39:58+08:00", "gpu": "RTX 5060 Ti", "vram_gb": 15.9, "ram_gb": 64, "ram_type": "DDR5", "cpu": "Intel(R) Core(TM) Ultra 5 245KF", "os": "Windows-11-10.0.26300-SP0", "driver": "616.92", "model": "Qwen4-35B-A3B-UD-IQ2_XXS", "quant": "UD-IQ2_XXS", "engine": "llama.cpp", "runtime": "b13171-88405c1af", "ctx": 16384, "kv_cache": "", "speculative": false, "tok_s": 111.4, "pp_tok_s": 1016.2, "ttft_ms": 72.8, "acc_overall": 85.6, "n_questions": 180, "bank": "v2-core", "tier": "core", "gpu_price_cny": null, "ram_price_cny": null, "tok_per_1k_gpu": null, "tok_per_1k_total": null, "run_id": "20261223-210140", "method": "scripts/run_all.py（本机实测，流式 decode 中位数）", "note": "64G内存"}];
+var BLOB = "../";
+var ISSUE_URL = "../.github/ISSUE_TEMPLATE/benchmark-submission.yml";
+var CONTRIB_URL = "../CONTRIBUTING.md";
+var META = {"measured":["实测","ok"],"community":["社区提交","cm"],"estimated":["推算","est"]};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fnum(v,nd){if(v==null||v==="")return "—";var x=Number(v);return isFinite(x)?x.toFixed(nd||1):"—";}
+function key(r){return [r.gpu||"",r.model||"",r.quant||"",r.ctx||""].join("|");}
+function rankMap(list){
+  var g={};
+  list.forEach(function(r){if(r.source_tier==="estimated"||!r.tok_s)return;var k=key(r);(g[k]=g[k]||[]).push(r);});
+  var m={};
+  Object.keys(g).forEach(function(k){
+    g[k].sort(function(a,b){return (b.tok_s||0)-(a.tok_s||0);});
+    g[k].forEach(function(r,i){m[r.id]=i+1;});
+  });
+  return m;
+}
+function render(){
+  var tiers=[];
+  if($("fMeasured").checked)tiers.push("measured");
+  if($("fCommunity").checked)tiers.push("community");
+  if($("fEstimated").checked)tiers.push("estimated");
+  var gq=$("fGpu").value.trim().toLowerCase(),mq=$("fModel").value.trim().toLowerCase(),
+      qq=$("fQuant").value.trim().toLowerCase(),sk=$("fSort").value,desc=sk!=="ttft_ms";
+  var rows=ROWS.filter(function(r){
+    if(tiers.indexOf(r.source_tier)<0)return false;
+    if(gq&&!(r.gpu||"").toLowerCase().includes(gq))return false;
+    if(mq&&!(r.model||"").toLowerCase().includes(mq))return false;
+    if(qq&&!(r.quant||"").toLowerCase().includes(qq))return false;
+    return true;
+  }).sort(function(a,b){
+    var x=a[sk],y=b[sk];
+    if(x==null&&y==null)return 0;
+    if(x==null)return 1;if(y==null)return -1;
+    if(typeof x==="string")return desc?String(y).localeCompare(String(x)):String(x).localeCompare(String(y));
+    return desc?y-x:x-y;
+  });
+  var rk=rankMap(rows);
+  $("fCount").textContent="显示 "+rows.length+" / "+ROWS.length+" 条";
+  var out=[];
+  rows.forEach(function(r){
+    var m=META[r.source_tier]||[r.source_tier,"est"];
+    var rank=rk[r.id];
+    var rkHtml=rank?'<span class="rank'+(rank===1?' top':'')+'">#'+rank+'</span>':'<span class="muted">—</span>';
+    var ev=r.run_id?('<a class="ev" href="'+esc(BLOB)+'runs/'+esc(r.run_id)+'.json" target="_blank">'+esc(r.run_id)+'</a>')
+      :(r.method?('<span title="'+esc(r.method)+'">'+esc(String(r.method).slice(0,42))+'</span>'):'<span class="muted">—</span>');
+    var note=r.note?('<br><span class="muted">'+esc(String(r.note).slice(0,60))+'</span>'):'';
+    var tok=r.source_tier==="estimated"?'<span class="muted">~'+fnum(r.tok_s)+'</span>'
+      :'<span class="good">'+fnum(r.tok_s)+'</span>';
+    out.push("<tr>"+
+      "<td>"+rkHtml+"</td>"+
+      '<td><span class="badge '+m[1]+'">'+m[0]+"</span></td>"+
+      "<td class='l'>"+esc(r.gpu)+"</td><td>"+fnum(r.vram_gb)+"</td><td>"+fnum(r.ram_gb,0)+"</td>"+
+      "<td class='l'>"+esc(r.model)+"</td><td class='l'>"+esc(r.quant)+"</td>"+
+      "<td class='l'>"+esc(r.engine||r.runtime||"—")+"</td><td>"+fnum(r.ctx,0)+"</td>"+
+      "<td>"+tok+"</td><td>"+fnum(r.pp_tok_s)+"</td><td>"+fnum(r.ttft_ms,0)+"</td>"+
+      "<td>"+fnum(r.acc_overall)+"</td><td>"+fnum(r.tok_per_1k_gpu,1)+"</td>"+
+      "<td class='l'>"+esc(r.submitted_by)+"</td><td class='l'>"+ev+note+"</td></tr>");
+  });
+  $("tb").innerHTML=out.length?out.join(""):'<tr><td colspan="16" class="empty">没有符合条件的成绩，换个筛选条件或 <a href="'+esc(ISSUE_URL)+'">提交一条</a></td></tr>';
+}
+["fMeasured","fCommunity","fEstimated","fGpu","fModel","fQuant","fSort"].forEach(function(id){
+  $(id).addEventListener("input",render);$(id).addEventListener("change",render);
+});
+$("fReset").addEventListener("click",function(){
+  $("fMeasured").checked=true;$("fCommunity").checked=true;$("fEstimated").checked=false;
+  $("fGpu").value="";$("fModel").value="";$("fQuant").value="";$("fSort").value="tok_s";render();
+});
+render();
+</script></body></html>

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "est-RTX-5060-Ti-20261230-134013",
+  "source_tier": "estimated",
+  "submitted_at": "2026-12-30T13:40:13+08:00",
+  "submitted_by": "",
+  "hardware": {
+    "gpu": "RTX 5060 Ti",
+    "vram_gb": 15.9,
+    "ram_gb": 64.0,
+    "ram_type": "DDR5",
+    "cpu": "",
+    "os": "",
+    "driver": ""
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "quant": "UD-Q6_K",
+    "engine": "llama.cpp",
+    "runtime": "",
+    "ctx": 16384,
+    "kv_cache": "",
+    "speculative": false
+  },
+  "metrics": {
+    "tok_s": 52.0,
+    "pp_tok_s": null,
+    "ttft_ms": null,
+    "prompt_tokens": null,
+    "gen_tokens": null,
+    "runs": null,
+    "vram_peak_gb": null,
+    "acc_overall": null,
+    "n_questions": null,
+    "bank": "",
+    "tier": ""
+  },
+  "cost": {
+    "gpu_price_cny": null,
+    "ram_price_cny": null
+  },
+  "evidence": {
+    "run_id": "",
+    "run_json": "",
+    "method": "按同卡 Q4_K_M 实测速度与量化体积比粗估，仅作显存/速度量级参考",
+    "note": "演示用推算样例（非真实成绩）"
+  },
+  "license_agreement": "DCO"
+}

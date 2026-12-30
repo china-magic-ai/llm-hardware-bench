@@ -1,0 +1,25 @@
+name: Validate Submission
+
+on:
+  pull_request:
+    paths:
+      - "community/submissions/**"
+      - "runs/**"
+      - "scripts/validate_submission.py"
+      - "scripts/aggregate.py"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate all submissions
+        run: python scripts/validate_submission.py
+      - name: Dry-run aggregation
+        run: python scripts/aggregate.py --out-csv /tmp/leaderboard.csv --out-json /tmp/leaderboard.json --out-html /tmp/index.html

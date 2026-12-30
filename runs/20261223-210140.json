@@ -1,0 +1,166 @@
+{
+  "run_id": "20261223-210140",
+  "time": "2026-12-23 21:01:40",
+  "label": "64G内存",
+  "hardware": {
+    "collected_at": "2026-12-23 20:51:09",
+    "os": "Windows-11-10.0.26300-SP0",
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5060 Ti",
+      "short_name": "RTX 5060 Ti",
+      "vram_mib": 16311.0,
+      "vram_gb": 15.9,
+      "driver": "616.92",
+      "vram_used_mib": 14524.0,
+      "power_limit_w": 180.0,
+      "power_draw_w": 12.19,
+      "temp_c": 32.0,
+      "clock_max_graphics_mhz": 3090.0,
+      "clock_max_memory_mhz": 14001.0,
+      "pcie_gen": "4",
+      "pcie_width": "16"
+    },
+    "cpu": {
+      "name": "Intel(R) Core(TM) Ultra 5 245KF",
+      "logical_cores": 14
+    },
+    "ram": {
+      "ram_gb": 63.6,
+      "ram_gb_rounded": 64,
+      "ram_type": "DDR5",
+      "ram_modules": [
+        {
+          "capacity_gb": 32.0,
+          "speed_mts": 6000,
+          "part_number": "LD5U32G60C40BV",
+          "type": "DDR5"
+        },
+        {
+          "capacity_gb": 32.0,
+          "speed_mts": 6000,
+          "part_number": "LD5U32G60C40BV",
+          "type": "DDR5"
+        }
+      ]
+    },
+    "board": {
+      "motherboard": "ASUSTeK COMPUTER INC. B860M-BRO",
+      "bios": "3403"
+    }
+  },
+  "speed": {
+    "base_url": "http://127.0.0.1:8080/v1",
+    "model": "local",
+    "model_path": "Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+    "quant": "UD-IQ2_XXS",
+    "runtime": "b13171-88405c1af",
+    "ctx": 16384,
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "runs": [
+      {
+        "tok_s": 113.34,
+        "ttft_ms": 72.8,
+        "pp_tok_s": 1016.2,
+        "total_s": 2.32,
+        "prompt_tokens": 74,
+        "completion_tokens": 256,
+        "source": "timer",
+        "sample": "用户要求用中文介绍长江"
+      },
+      {
+        "tok_s": 111.4,
+        "ttft_ms": 69.3,
+        "pp_tok_s": 1068.0,
+        "total_s": 2.36,
+        "prompt_tokens": 74,
+        "completion_tokens": 256,
+        "source": "timer",
+        "sample": "用户要求用中文介绍长江"
+      },
+      {
+        "tok_s": 107.99,
+        "ttft_ms": 76.6,
+        "pp_tok_s": 966.5,
+        "total_s": 2.44,
+        "prompt_tokens": 74,
+        "completion_tokens": 256,
+        "source": "timer",
+        "sample": "用户要求用中文介绍长江"
+      }
+    ],
+    "tok_s_median": 111.4,
+    "tok_s_min": 107.99,
+    "tok_s_max": 113.34,
+    "ttft_ms_median": 72.8,
+    "pp_tok_s_median": 1016.2,
+    "prompt_tokens": 74,
+    "completion_tokens": 256,
+    "measured_at": "2026-12-23 20:51:20"
+  },
+  "accuracy": {
+    "model": "local",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "model_path": "D:\\LLM\\models\\UD-IQ2_XXS\\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+    "quant": "UD-IQ2_XXS",
+    "bank": {
+      "name": "本地模型综合能力题库（融合版 v2）",
+      "version": 2,
+      "tier": "core",
+      "seed": 20261223
+    },
+    "total": 180,
+    "correct": 154,
+    "accuracy": 0.8556,
+    "accuracy_pct": 85.6,
+    "by_category": {
+      "math": {
+        "name": "数学",
+        "total": 30,
+        "correct": 26,
+        "accuracy": 0.8667
+      },
+      "knowledge": {
+        "name": "学科知识",
+        "total": 30,
+        "correct": 23,
+        "accuracy": 0.7667
+      },
+      "chinese": {
+        "name": "中文",
+        "total": 30,
+        "correct": 25,
+        "accuracy": 0.8333
+      },
+      "logic": {
+        "name": "逻辑",
+        "total": 30,
+        "correct": 27,
+        "accuracy": 0.9
+      },
+      "code": {
+        "name": "代码",
+        "total": 30,
+        "correct": 28,
+        "accuracy": 0.9333
+      },
+      "instruction": {
+        "name": "指令",
+        "total": 30,
+        "correct": 25,
+        "accuracy": 0.8333
+      }
+    },
+    "elapsed_s": 620.1,
+    "max_tokens": 2048,
+    "measured_at": "2026-12-23 21:01:40"
+  },
+  "prices": {
+    "gpu_price_cny": 0.0,
+    "gpu_price_key": "RTX 5060 Ti 16G",
+    "gpu_price_date": "2026-12-23",
+    "ram_price_cny": 0.0,
+    "ram_price_key": "",
+    "ram_price_date": ""
+  }
+}

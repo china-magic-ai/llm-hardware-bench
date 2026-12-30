@@ -1,0 +1,58 @@
+name: Issue to Submission PR
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: issue-to-pr-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    if: contains(github.event.issue.labels.*.name, 'benchmark-submission')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Convert issue form to submission JSON
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python -c "import os,pathlib; pathlib.Path('/tmp/issue_body.md').write_text(os.environ['ISSUE_BODY'], encoding='utf-8')"
+          python scripts/issue_to_submission.py --issue-body-file /tmp/issue_body.md --issue-number "$ISSUE_NUMBER"
+      - name: Validate generated submission
+        id: check
+        run: |
+          set +e
+          python scripts/validate_submission.py
+          echo "valid=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Comment validation failure
+        if: steps.check.outputs.valid != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$ISSUE_NUMBER" --body "提交内容未通过校验，请按 CONTRIBUTING.md 修正后重新提交（来源档位、测试方法、run_id 等必填项需完整）。"
+      - name: Create pull request
+        if: steps.check.outputs.valid == '0'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: submission/issue-${{ github.event.issue.number }}
+          delete-branch: true
+          commit-message: "data: add benchmark submission from issue #${{ github.event.issue.number }}"
+          title: "[跑分] Issue #${{ github.event.issue.number }} 提交的成绩"
+          body: |
+            由 Issue #${{ github.event.issue.number }} 表单自动生成，请维护者核对来源档位与证据后合并。
+
+            合并后 GitHub Actions 会自动重新聚合 Pages 看板。
+          labels: benchmark-submission

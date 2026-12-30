@@ -1,0 +1,211 @@
+name: 提交本机大模型跑分
+description: 填报你的硬件配置与本地大模型实测/推算成绩，审核后进入众包看板
+title: "[跑分] "
+labels: ["benchmark-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢贡献！请按实际情况填写，**不要上传主机名、API Key、本地路径或任何个人信息**。
+        提交前请阅读 [CONTRIBUTING.md](../../CONTRIBUTING.md) 中的来源档位定义与贡献许可。
+
+  - type: dropdown
+    id: source_tier
+    attributes:
+      label: 来源档位
+      description: 实测=本仓库脚本跑出并附 runs/<run_id>.json；社区提交=外部工具/手动实测；推算=按规格估算（不参与真实排名）
+      options:
+        - measured
+        - community
+        - estimated
+    validations:
+      required: true
+
+  - type: input
+    id: submitted_by
+    attributes:
+      label: 署名
+      description: 可选，留空则匿名
+      placeholder: "例如 dejun.yu"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: "## 硬件配置"
+
+  - type: input
+    id: gpu
+    attributes:
+      label: 显卡型号
+      placeholder: "例如 RTX 5060 Ti / Apple M4 Max / RX 7900 XTX"
+    validations:
+      required: true
+
+  - type: input
+    id: vram_gb
+    attributes:
+      label: 显存 (GB)
+      placeholder: "例如 15.9"
+    validations:
+      required: true
+
+  - type: input
+    id: ram_gb
+    attributes:
+      label: 内存 (GB)
+      placeholder: "例如 64"
+    validations:
+      required: true
+
+  - type: input
+    id: ram_type
+    attributes:
+      label: 内存代数
+      placeholder: "例如 DDR5"
+    validations:
+      required: false
+
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU 型号
+      placeholder: "例如 Intel Core Ultra 5 245KF"
+    validations:
+      required: false
+
+  - type: input
+    id: driver
+    attributes:
+      label: 显卡驱动版本
+      placeholder: "例如 616.92"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: "## 模型与推理参数"
+
+  - type: input
+    id: model
+    attributes:
+      label: 模型名称
+      placeholder: "例如 Qwen4-35B-A3B"
+    validations:
+      required: true
+
+  - type: input
+    id: quant
+    attributes:
+      label: 量化精度
+      placeholder: "例如 UD-IQ2_XXS / UD-Q4_K_M / Q8_0"
+    validations:
+      required: true
+
+  - type: input
+    id: engine
+    attributes:
+      label: 推理引擎
+      placeholder: "例如 llama.cpp / Ollama / vLLM / MLX / Strata"
+    validations:
+      required: false
+
+  - type: input
+    id: ctx
+    attributes:
+      label: 上下文长度 (tokens)
+      placeholder: "例如 16384"
+    validations:
+      required: false
+
+  - type: input
+    id: kv_cache
+    attributes:
+      label: KV Cache 精度
+      placeholder: "例如 q8_0 / f16"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: speculative
+    attributes:
+      label: 投机解码
+      options:
+        - label: 开启了 MTP / 投机解码（会显著影响 tok/s）
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: "## 实测指标"
+
+  - type: input
+    id: tok_s
+    attributes:
+      label: 生成速度 tok/s（必填）
+      placeholder: "例如 111.4"
+    validations:
+      required: true
+
+  - type: input
+    id: pp_tok_s
+    attributes:
+      label: 读题速度 PP tok/s
+      placeholder: "例如 1016.2"
+    validations:
+      required: false
+
+  - type: input
+    id: ttft_ms
+    attributes:
+      label: 首字延迟 TTFT (ms)
+      placeholder: "例如 72.8"
+    validations:
+      required: false
+
+  - type: input
+    id: acc_overall
+    attributes:
+      label: 题库准确率 (%)
+      description: 可选，使用本仓库 questions.json 自动判分时可填
+      placeholder: "例如 85.6"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: "## 证据与授权"
+
+  - type: textarea
+    id: method
+    attributes:
+      label: 测试方法 / 推算依据
+      description: community 与 estimated 档必填；请写明工具命令、测速轮数、参数或估算公式
+      placeholder: "例如：llama-server -c 16384 -ctk q8_0，run_all.py --runs 3，流式 decode 中位数"
+    validations:
+      required: false
+
+  - type: input
+    id: run_id
+    attributes:
+      label: 本仓库 run_id（measured 档必填）
+      description: 对应 runs/<run_id>.json 的文件名，如 20261223-210140
+      placeholder: "例如 20261223-210140"
+    validations:
+      required: false
+
+  - type: textarea
+    id: note
+    attributes:
+      label: 备注
+      description: 调优配方、驱动版本、是否超频等；请勿填写本地文件路径
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: license
+    attributes:
+      label: 贡献许可
+      options:
+        - label: 我确认有权分享上述数据，并同意以 MIT 许可将其纳入本仓库（不含任何个人信息或受保密约束的内容）
+          required: true

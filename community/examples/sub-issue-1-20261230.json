@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "sub-issue-1-20261230",
+  "source_tier": "community",
+  "submitted_at": "2026-12-30T13:40:09+08:00",
+  "submitted_by": "示例贡献者",
+  "hardware": {
+    "gpu": "RTX 5060 Ti",
+    "vram_gb": 15.9,
+    "ram_gb": 64,
+    "ram_type": "DDR5",
+    "cpu": "Intel(R) Core(TM) Ultra 5 245KF",
+    "os": "",
+    "driver": "616.92"
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "quant": "UD-Q4_K_M",
+    "engine": "llama.cpp",
+    "runtime": "",
+    "ctx": 16384,
+    "kv_cache": "q8_0",
+    "speculative": false
+  },
+  "metrics": {
+    "tok_s": 78.5,
+    "pp_tok_s": 820,
+    "ttft_ms": 88,
+    "prompt_tokens": null,
+    "gen_tokens": null,
+    "runs": null,
+    "vram_peak_gb": null,
+    "acc_overall": 87.2,
+    "n_questions": null,
+    "bank": "",
+    "tier": ""
+  },
+  "cost": {
+    "gpu_price_cny": null,
+    "ram_price_cny": null
+  },
+  "evidence": {
+    "run_id": "",
+    "run_json": "",
+    "method": "llm-speedtest v1 标准测速，1k 3 轮取中位数，llama-server -c 16384 -ctk q8_0",
+    "note": "演示用社区提交样例（非真实成绩，勿作决策依据）"
+  },
+  "license_agreement": "DCO"
+}
